@@ -4,7 +4,27 @@
 PERSONAL SETTINGS
 ========================================================= */
 
-const birthdayMessage = "WRITE YOUR PERSONAL BIRTHDAY MESSAGE HERE";
+const birthdayMessage = "Happy Birthday, En Uyir Ammu! ❤️🥺
+
+Namma strangers-ah meet panni, orutharukku oruthar ivlo special-ah maarunathu enakku romba beautiful-aana journey. Namma share pannina ovvoru moment-um, memories-um en life-la eppovume marakka mudiyatha oru part-ah irukkum.
+
+Ma, naan pannina thappugal ellathaiyum ippo unarnthutten. Un feelings-ah hurt panniruntha, athukku genuinely sorry ma. En thappugalai purinjukittu, ennai maathikkanum-nu manasara ninaikkiren. Mudinja, enakku kadaisiya oru chance kudu ma. Un trust-ah thirumba earn panni, unakku pudicha maathiri oru nalla person-ah irukka try panren.
+
+Unna en life-la izhakka enakku viruppam illa ma. Aana un happiness-um feelings-um enakku romba mukkiyam. Unakku support-ah, un dreams ellathulayum unakku pakkabalama, un kashtathula unakku aaruthala irukkanum-nu aasai paduren.
+
+Enakku future-la namma rendu perum onna sernthu, husband and wife-ah oru beautiful life vaazhanum-nu romba aasai ma. Namma rendu perum orutharukku oruthar purinjukittu, support pannikkittu, neraya beautiful memories create pannanum.
+
+Un smile, un laugh, un happiness ellame enakku romba special. Unna eppovume happy-ah paakanum-nu aasai paduren.
+
+Life namma enga kondu pogum-nu theriyathu. Aana namma paths cross aanathukkum, en life-la nee oru special person-ah vandhathukkum naan eppovume grateful-ah iruppen.
+
+Indha birthday unakku romba romba special-ah irukkanum ma. Nee aasai padura ellame unakku kidaikkanum. Un life full-ah happiness, success and beautiful memories nirainjirukkanum.
+
+Once again, Happy Birthday, Ammu! ❤️
+
+Thank you for everything, ma. Un happiness eppovume mukkiyam. I hope namma future-la innum neraya beautiful memories create pannuvom.
+
+With lots of love! ❤️♾️";
 
 // Change this password if you want.
 const unlockPassword = "IQRA";
@@ -701,22 +721,64 @@ if (photoViewer) {
   });  
 }  
   
-document.addEventListener("keydown", (event) => {  
-  if (  
-    event.key === "Escape" &&  
-    photoViewer?.classList.contains("open")  
-  ) {  
-    closePhotoViewer();  
-  }  
-});  
+document.addEventListener("keydown", (event) => {
+  if (!photoViewer?.classList.contains("open")) {
+    return;
+  }
+
+  if (event.key === "Escape") {
+    closePhotoViewer();
+    return;
+  }
+
+  if (event.key !== "Tab") {
+    return;
+  }
+
+  const focusableElements = $$(
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    photoViewer
+  ).filter((element) => {
+    return !element.hidden &&
+      element.getAttribute("aria-hidden") !== "true";
+  });
+
+  if (!focusableElements.length) {
+    event.preventDefault();
+    return;
+  }
+
+  const firstElement = focusableElements[0];
+  const lastElement =
+    focusableElements[focusableElements.length - 1];
+
+  if (
+    event.shiftKey &&
+    (
+      document.activeElement === firstElement ||
+      !photoViewer.contains(document.activeElement)
+    )
+  ) {
+    event.preventDefault();
+    lastElement.focus();
+  } else if (
+    !event.shiftKey &&
+    (
+      document.activeElement === lastElement ||
+      !photoViewer.contains(document.activeElement)
+    )
+  ) {
+    event.preventDefault();
+    firstElement.focus();
+  }
+});
   
 /* =========================================================  
    FIREWORKS  
 ========================================================= */  
   
-const fireworksCanvas = $("#fireworksCanvas");  
-const fireworksButton = $("#fireworksButton");  
-  
+const fireworksCanvas = $("#fireworksCanvas");
+
 let fireworksContext = null;  
 let fireworksParticles = [];  
 let fireworksAnimationFrame = null;  
@@ -908,23 +970,6 @@ if (birthdayCakeButton) {
   });  
 }  
   
-function revealFinalSurprise() {  
-  if (!finalSurprise) {  
-    launchFireworks(5000);  
-    return;  
-  }  
-  
-  finalSurprise.hidden = false;  
-  finalSurpriseRevealed = true;  
-  
-  launchFireworks(5000);  
-  
-  finalSurprise.scrollIntoView({  
-    behavior: reducedMotion ? "auto" : "smooth",  
-    block: "center"  
-  });  
-}  
-  
 function resetFinalSurprise() {
   if (finalSurprise) {
     finalSurprise.hidden = true;
@@ -944,12 +989,6 @@ function resetFinalSurprise() {
 
   finalSurpriseRevealed = false;
 }
-  
-if (fireworksButton) {  
-  fireworksButton.addEventListener("click", () => {  
-    revealFinalSurprise();  
-  });  
-}  
   
 if (finalReplayButton) {
   finalReplayButton.addEventListener("click", () => {
@@ -1039,18 +1078,27 @@ const growth = Math.min(1 + proposalNoAttempts * 0.05, 1.35);
   proposalYes.style.setProperty("--yes-scale", growth);  
 }  
   
-if (proposalNo) {  
-  proposalNo.addEventListener("pointerenter", event => {  
-    if (event.pointerType === "mouse") {  
-      moveProposalNo();  
-    }  
-  });  
-  
-  proposalNo.addEventListener("click", event => {  
-    event.preventDefault();  
-    moveProposalNo();  
-  });  
-}  
+if (proposalNo) {
+  proposalNo.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") {
+      moveProposalNo();
+    }
+  });
+
+  proposalNo.addEventListener("click", (event) => {
+    event.preventDefault();
+
+    const hasHoverPointer = window.matchMedia(
+      "(hover: hover) and (pointer: fine)"
+    ).matches;
+
+    // Mouse movement is already handled by pointerenter.
+    // Keyboard and touch activation still move the button.
+    if (event.detail === 0 || !hasHoverPointer) {
+      moveProposalNo();
+    }
+  });
+}
   
 if (proposalYes) {  
   proposalYes.addEventListener("click", () => {  
@@ -1122,4 +1170,4 @@ if (giftBoxButton) {
 
     launchFireworks(5000);
   });
-}
+  }
