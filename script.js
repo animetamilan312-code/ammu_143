@@ -4,7 +4,7 @@
 PERSONAL SETTINGS
 ========================================================= */
 
-const birthdayMessage = "Happy Birthday, En Uyir Ammu! ❤️🥺
+const birthdayMessage = `Happy Birthday, En Uyir Ammu! ❤️🥺
 
 Namma strangers-ah meet panni, orutharukku oruthar ivlo special-ah maarunathu enakku romba beautiful-aana journey. Namma share pannina ovvoru moment-um, memories-um en life-la eppovume marakka mudiyatha oru part-ah irukkum.
 
@@ -24,7 +24,7 @@ Once again, Happy Birthday, Ammu! ❤️
 
 Thank you for everything, ma. Un happiness eppovume mukkiyam. I hope namma future-la innum neraya beautiful memories create pannuvom.
 
-With lots of love! ❤️♾️";
+With lots of love! ❤️♾️`;
 
 // Change this password if you want.
 const unlockPassword = "IQRA";
@@ -1170,4 +1170,4 @@ if (giftBoxButton) {
 
     launchFireworks(5000);
   });
-  }
+    }
