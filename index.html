@@ -54,33 +54,59 @@
     <div id="progressBar"></div>
   </div>
 
-
 <!-- FIRST SONG -->
 <audio id="birthdaySong" loop preload="none">
-  <source
-    src="./AUD-20261018-WA0000.mp3"
-    type="audio/mpeg"
-  >
-</audio>
-
-<!-- SECOND SONG -->
-<audio id="secondBirthdaySong" preload="none">
   <source
     src="./Nee Kattum Selai _ A.R.Rahman 🎼 5.1 SURROUND 🎧 BASS BOOSTED 🎧 SVP Beats _ Pudhiya Mannargal(MP3_320K).mp3"
     type="audio/mpeg"
   >
 </audio>
 
-<button
-  id="musicButton"
-  class="music-button"
-  type="button"
-  aria-label="Play birthday music"
-  aria-pressed="false"
->
-  ♫ <span id="musicLabel">Play Music</span>
-  <span id="musicHeart" aria-hidden="true">♡</span>
-</button>
+<!-- SECOND SONG -->
+<audio id="secondBirthdaySong" loop preload="none">
+  <source
+    src="./AUD-20261018-WA0000.mp3"
+    type="audio/mpeg"
+  >
+</audio>
+
+<div class="music-controls-panel">
+
+  <!-- EXISTING MAIN MUSIC CONTROL -->
+  <button
+    id="musicButton"
+    class="music-button"
+    type="button"
+    aria-label="Play birthday music"
+    aria-pressed="false"
+  >
+    ♫ <span id="musicLabel">Play Music</span>
+    <span id="musicHeart" aria-hidden="true">♡</span>
+  </button>
+
+  <!-- FIRST SONG CONTROL -->
+  <button
+    id="firstSongButton"
+    class="music-button"
+    type="button"
+    aria-label="Play first song"
+    aria-pressed="false"
+  >
+    ♫ <span id="firstSongLabel">Play Song 1</span>
+  </button>
+
+  <!-- SECOND SONG CONTROL -->
+  <button
+    id="secondSongButton"
+    class="music-button"
+    type="button"
+    aria-label="Play second song"
+    aria-pressed="false"
+  >
+    ♫ <span id="secondSongLabel">Play Song 2</span>
+  </button>
+
+</div>
 
   <main class="story">
 
@@ -528,88 +554,201 @@ With lots of love! ❤️♾️
           ↺ Relive Our Story
         </button>
 
-<!-- PREMIUM BIRTHDAY VIDEO PLAYER -->
+
+<!-- PREMIUM FROZEN GLASS BIRTHDAY VIDEO PLAYER -->
 <section class="video-player-section">
-  <h2>Our Special Video 🎬</h2>
+
+  <div class="video-heading">
+    <span class="video-eyebrow">A memory made special ♡</span>
+    <h2>Our Special <span>Video</span></h2>
+    <p>A little moment, forever in our hearts.</p>
+  </div>
 
   <div class="birthday-video-wrapper">
 
-    <video
-      id="birthdayVideo"
-      preload="metadata"
-      playsinline
-    >
-      <source
-        src="https://ddstreamnew-c222aad3fc98.herokuapp.com/download?path=6b29e30dd5c8c055ba932158"
-        type="video/mp4"
-      >
-      Your browser does not support video playback.
-    </video>
+    <!-- VIDEO SCREEN -->
+    <div class="video-screen">
 
+      <video
+        id="birthdayVideo"
+        preload="metadata"
+        playsinline
+      >
+        <source
+          src="https://ddstreamnew-c222aad3fc98.herokuapp.com/download?path=6b29e30dd5c8c055ba932158"
+          type="video/mp4"
+        >
+        Your browser does not support video playback.
+      </video>
+
+      <div class="video-screen-overlay" aria-hidden="true">
+        <span class="video-screen-decoration">♡</span>
+      </div>
+
+    </div>
+
+    <!-- FROZEN GLASS CONTROL PANEL -->
     <div class="birthday-video-controls">
 
-      <button id="videoPlayButton" type="button">
-        Play
-      </button>
+      <!-- MAIN PLAYBACK CONTROLS -->
+      <div class="video-main-controls">
 
-      <button id="videoPauseButton" type="button">
-        Pause
-      </button>
+        <button
+          id="videoPlayButton"
+          class="video-control-button video-primary-control"
+          type="button"
+          aria-label="Play video"
+          title="Play"
+        >
+          <span aria-hidden="true">▶</span>
+        </button>
 
-      <button id="videoStopButton" type="button">
-        Stop
-      </button>
+        <button
+          id="videoPauseButton"
+          class="video-control-button"
+          type="button"
+          aria-label="Pause video"
+          title="Pause"
+        >
+          <span aria-hidden="true">Ⅱ</span>
+        </button>
 
-      <span id="videoCurrentTime" class="video-time">
-        00:00
-      </span>
+        <button
+          id="videoStopButton"
+          class="video-control-button"
+          type="button"
+          aria-label="Stop video"
+          title="Stop"
+        >
+          <span aria-hidden="true">■</span>
+        </button>
 
-      <input
-        id="videoProgress"
-        class="video-progress"
-        type="range"
-        min="0"
-        max="100"
-        value="0"
-        aria-label="Video progress"
-      >
+        <div class="video-live-status">
+          <span class="video-status-dot"></span>
+          <span>VIDEO</span>
+        </div>
 
-      <span id="videoDuration" class="video-time">
-        00:00
-      </span>
+      </div>
 
-      <button id="videoMuteButton" type="button">
-        Mute
-      </button>
+      <!-- SEEK BAR -->
+      <div class="video-timeline">
 
-      <input
-        id="videoVolume"
-        class="video-volume"
-        type="range"
-        min="0"
-        max="1"
-        step="0.05"
-        value="1"
-        aria-label="Video volume"
-      >
+        <span
+          id="videoCurrentTime"
+          class="video-time"
+        >00:00</span>
 
-<button
-  id="videoDownloadButton"
-  class="video-download-button"
-  type="button"
-  disabled
-  aria-label="Download special video"
->
-  Download
-</button>
+        <input
+          id="videoProgress"
+          class="video-progress"
+          type="range"
+          min="0"
+          max="100"
+          value="0"
+          step="0.1"
+          aria-label="Seek video"
+        >
+
+        <span
+          id="videoDuration"
+          class="video-time"
+        >00:00</span>
+
+      </div>
+
+      <!-- SECONDARY CONTROLS -->
+      <div class="video-secondary-controls">
+
+        <div class="video-volume-group">
+
+          <button
+            id="videoMuteButton"
+            class="video-control-button video-small-control"
+            type="button"
+            aria-label="Mute video"
+            aria-pressed="false"
+            title="Mute"
+          >
+            <span aria-hidden="true">♫</span>
+          </button>
+
+          <input
+            id="videoVolume"
+            class="video-volume"
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value="1"
+            aria-label="Video volume"
+          >
+
+        </div>
+
+        <div class="video-extra-controls">
+
+          <label class="video-speed-control">
+            <span>Speed</span>
+            <select
+              id="videoSpeed"
+              aria-label="Playback speed"
+            >
+              <option value="0.5">0.5×</option>
+              <option value="0.75">0.75×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.25">1.25×</option>
+              <option value="1.5">1.5×</option>
+              <option value="1.75">1.75×</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+
+          <button
+            id="videoPipButton"
+            class="video-control-button video-small-control"
+            type="button"
+            aria-label="Picture in Picture"
+            title="Picture in Picture"
+          >
+            <span aria-hidden="true">▣</span>
+          </button>
+
+          <button
+            id="videoFullscreenButton"
+            class="video-control-button video-small-control"
+            type="button"
+            aria-label="Enter fullscreen"
+            title="Fullscreen"
+          >
+            <span aria-hidden="true">⛶</span>
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- DOWNLOAD -->
+      <div class="video-download-area">
+
+        <button
+          id="videoDownloadButton"
+          class="video-download-button"
+          type="button"
+          disabled
+          aria-label="Download special video"
+        >
+          <span aria-hidden="true">↓</span>
+          Download Our Video
+        </button>
+
+      </div>
 
     </div>
+
   </div>
+
 </section>
 
-      <p class="final-note">Made with love, just for you. ♡</p>
-    </div>
-  </section>
   </main>
 
   <!-- Fireworks canvas -->
