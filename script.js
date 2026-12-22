@@ -55,7 +55,6 @@ let currentScene = 1;
 let previousFocusedElement = null;
 let typewriterStarted = false;
 let typewriterTimers = [];
-let finalSurpriseRevealed = false;
 
 /* =========================================================
 PASSWORD GATE
@@ -452,7 +451,6 @@ if (index === 8) {
 }
   
   if (index === 0) {  
-    resetFinalSurprise();  
     resetCakeWish();  
   }  
   
@@ -462,7 +460,7 @@ if (index === 8) {
   });  
   
   if (index === 9) {  
-    launchFireworks(1600);  
+    launchFireworks(5000);  
   } else {  
     stopFireworks();  
   }  
@@ -482,8 +480,7 @@ const restartButton = $("#restartButton");
   
 if (restartButton) {  
   restartButton.addEventListener("click", () => {  
-    closePhotoViewer();  
-    resetFinalSurprise();  
+    closePhotoViewer(); 
     resetCakeWish();  
    resetLetterScene();
    showScene(1);
@@ -936,14 +933,11 @@ function stopFireworks() {
 }  
   
 /* =========================================================  
-   CAKE WISH + FINAL SURPRISE  
+   CAKE WISH
 ========================================================= */  
   
 const birthdayCakeButton = $("#birthdayCakeButton");  
 const cakeWishMessage = $("#cakeWishMessage");  
-const finalSurprise = $("#finalSurprise");  
-const finalReplayButton = $("#finalReplayButton");  
-  
 function resetCakeWish() {  
   if (cakeWishMessage) {  
     cakeWishMessage.hidden = true;  
@@ -969,36 +963,6 @@ if (birthdayCakeButton) {
     launchFireworks(3500);  
   });  
 }  
-  
-function resetFinalSurprise() {
-  if (finalSurprise) {
-    finalSurprise.hidden = true;
-
-    finalSurprise.style.removeProperty("top");
-    finalSurprise.style.removeProperty("left");
-    finalSurprise.style.removeProperty("width");
-    finalSurprise.style.removeProperty("max-width");
-    finalSurprise.style.removeProperty("margin");
-  }
-
-  const giftButton = $("#giftBoxButton");
-
-  if (giftButton) {
-    giftButton.setAttribute("aria-expanded", "false");
-  }
-
-  finalSurpriseRevealed = false;
-}
-  
-if (finalReplayButton) {
-  finalReplayButton.addEventListener("click", () => {
-    closePhotoViewer();
-    resetFinalSurprise();
-    resetCakeWish();
-    resetLetterScene();
-    showScene(1);
-  });
-}
   
 /* =========================================================  
    PAGE VISIBILITY  
@@ -1139,35 +1103,4 @@ if (proposalYes) {
       });  
     }  
   });  
-}  
-  
-/* =========================================================
-   ANIMATED GIFT BOX
-========================================================= */
-
-const giftBoxButton = $("#giftBoxButton");
-
-if (giftBoxButton) {
-  giftBoxButton.addEventListener("click", () => {
-    const isOpen =
-      giftBoxButton.getAttribute("aria-expanded") === "true";
-
-    if (isOpen || !finalSurprise) return;
-
-    const giftSection = giftBoxButton.closest(".gift-section");
-
-    if (!giftSection) {
-      console.warn(
-        "Gift box error: .gift-section element was not found."
-      );
-      return;
-    }
-
-    giftBoxButton.setAttribute("aria-expanded", "true");
-
-    finalSurprise.hidden = false;
-    finalSurpriseRevealed = true;
-
-    launchFireworks(5000);
-  });
-    }
+}
