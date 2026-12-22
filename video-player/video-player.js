@@ -1,34 +1,40 @@
 "use strict";
 
-/* =====================================================
-   PREMIUM BIRTHDAY VIDEO PLAYER
-===================================================== */
-
 document.addEventListener("DOMContentLoaded", () => {
+
   const video = document.querySelector("#birthdayVideo");
   const wrapper = document.querySelector(".birthday-video-wrapper");
 
   const playButton = document.querySelector("#videoPlayButton");
   const pauseButton = document.querySelector("#videoPauseButton");
   const stopButton = document.querySelector("#videoStopButton");
+
   const progress = document.querySelector("#videoProgress");
   const currentTimeDisplay = document.querySelector("#videoCurrentTime");
   const durationDisplay = document.querySelector("#videoDuration");
+
   const volumeSlider = document.querySelector("#videoVolume");
   const muteButton = document.querySelector("#videoMuteButton");
 
   const birthdaySong = document.querySelector("#birthdaySong");
   const secondSong = document.querySelector("#secondBirthdaySong");
 
-  if (!video || !wrapper) return;
+  if (!video || !wrapper) {
+    console.warn("Video player elements not found.");
+    return;
+  }
 
   let savedMusicTime = 0;
   let musicWasPlaying = false;
-  let fadeFrame = null;
   let originalMusicVolume = 1;
+  let videoSessionStarted = false;
+
+  /* TIME FORMAT */
 
   function formatTime(seconds) {
-    if (!Number.isFinite(seconds)) return "00:00";
+    if (!Number.isFinite(seconds) || seconds < 0) {
+      return "00:00";
+    }
 
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = Math.floor(seconds % 60);
@@ -38,16 +44,9 @@ document.addEventListener("DOMContentLoaded", () => {
     ).padStart(2, "0")}`;
   }
 
+  /* UPDATE PROGRESS */
+
   function updateProgress() {
-    if (!Number.isFinite(video.duration)) return;
-
-    const percentage = video.duration
-      ? (video.currentTime / video.duration) * 100
-      : 0;
-
-    if (progress) {
-      progress.value = percentage;
-    }
 
     if (currentTimeDisplay) {
       currentTimeDisplay.textContent = formatTime(video.currentTime);
@@ -56,27 +55,47 @@ document.addEventListener("DOMContentLoaded", () => {
     if (durationDisplay) {
       durationDisplay.textContent = formatTime(video.duration);
     }
+
+    if (progress) {
+      progress.value =
+        Number.isFinite(video.duration) && video.duration > 0
+          ? (video.currentTime / video.duration) * 100
+          : 0;
+    }
   }
 
-    function fadeOutMusic() {
-    if (!birthdaySong || birthdaySong.paused) return;
+  /* SAVE FIRST MUSIC POSITION */
 
-    // Save current music position
-    savedMusicTime = birthdaySong.currentTime;
-    musicWasPlaying = true;
-    originalMusicVolume = birthdaySong.volume;
+  function saveFirstMusic() {
 
-    // Stop first BGM immediately
-    birthdaySong.pause();
-    birthdaySong.volume = originalMusicVolume;
+    if (!birthdaySong) return;
+
+    if (!birthdaySong.paused) {
+      savedMusicTime = birthdaySong.currentTime;
+      originalMusicVolume = birthdaySong.volume;
+      musicWasPlaying = true;
+    }
   }
+
+  /* STOP BOTH BACKGROUND SONGS */
+
+  function stopBackgroundMusic() {
+
+    saveFirstMusic();
+
+    if (birthdaySong) {
+      birthdaySong.pause();
+      birthdaySong.volume = originalMusicVolume;
     }
 
-    fadeFrame = requestAnimationFrame(fade);
+    if (secondSong) {
+      secondSong.pause();
+    }
   }
 
-  function restoreFirstMusic() {
-    stopFade();
+  /* RESTORE FIRST SONG */
+
+  async function restoreFirstMusic() {
 
     if (!birthdaySong || !musicWasPlaying) return;
 
@@ -88,127 +107,173 @@ document.addEventListener("DOMContentLoaded", () => {
     birthdaySong.currentTime = savedMusicTime;
     birthdaySong.volume = originalMusicVolume;
 
-    birthdaySong.play().catch((error) => {
-      console.warn("Birthday music could not resume.", error);
-    });
+    musicWasPlaying = false;
+    videoSessionStarted = false;
+
+    try {
+      await birthdaySong.play();
+    } catch (error) {
+      console.warn("First background music could not resume.", error);
+    }
   }
 
-async function playVideo() {
-  try {
+  /* PLAY VIDEO */
+
+  async function playVideo() {
+
+    if (!video.paused) return;
+
+    try {
+
+      if (!videoSessionStarted) {
+        saveFirstMusic();
+        videoSessionStarted = true;
+      }
+
+      if (secondSong) {
+        secondSong.pause();
+        secondSong.currentTime = 0;
+      }
+
+      if (birthdaySong) {
+        birthdaySong.pause();
+      }
+
+      await video.play();
+
+    } catch (error) {
+
+      console.warn("Video playback failed.", error);
+
+      await restoreFirstMusic();
+    }
+  }
+
+  /* PAUSE VIDEO */
+
+  function pauseVideo() {
+
+    video.pause();
+
+    stopBackgroundMusic();
+  }
+
+  /* STOP VIDEO */
+
+  async function stopVideo() {
+
+    video.pause();
+    video.currentTime = 0;
+
     if (secondSong) {
       secondSong.pause();
       secondSong.currentTime = 0;
     }
 
-    // Fade first BGM only when it is currently playing
-    fadeOutMusic();
+    updateProgress();
 
-    await video.play();
-
-  } catch (error) {
-    restoreFirstMusic();
-    console.warn("Video could not start.", error);
-  }
-}
-
-  function pauseVideo() {
-  video.pause();
-
-  // Save the exact first BGM position before pausing
-  if (birthdaySong && !birthdaySong.paused) {
-    savedMusicTime = birthdaySong.currentTime;
+    await restoreFirstMusic();
   }
 
-  // Stop any ongoing music fade
-  stopFade();
-
-  // Stop both background music tracks
-  if (birthdaySong) {
-    birthdaySong.pause();
-    birthdaySong.volume = originalMusicVolume;
-  }
-
-  if (secondSong) {
-    secondSong.pause();
-  }
-}
-
-  function stopVideo() {
-  video.pause();
-  video.currentTime = 0;
-
-  stopFade();
-
-  if (secondSong) {
-    secondSong.pause();
-    secondSong.currentTime = 0;
-  }
-
-  updateProgress();
-
-  restoreFirstMusic();
-}
+  /* UPDATE MUTE BUTTON */
 
   function updateMuteButton() {
+
     if (!muteButton) return;
 
     muteButton.textContent = video.muted ? "Unmute" : "Mute";
-    muteButton.setAttribute("aria-pressed", String(video.muted));
+
+    muteButton.setAttribute(
+      "aria-pressed",
+      String(video.muted)
+    );
   }
 
+  /* PLAY / PAUSE / STOP BUTTONS */
+
   playButton?.addEventListener("click", playVideo);
+
   pauseButton?.addEventListener("click", pauseVideo);
+
   stopButton?.addEventListener("click", stopVideo);
 
+  /* VIDEO PROGRESS CONTROL */
+
   progress?.addEventListener("input", () => {
-    if (!Number.isFinite(video.duration)) return;
+
+    if (!Number.isFinite(video.duration) || video.duration <= 0) {
+      return;
+    }
 
     video.currentTime =
       (Number(progress.value) / 100) * video.duration;
+
+    updateProgress();
   });
+
+  /* VOLUME CONTROL */
 
   volumeSlider?.addEventListener("input", () => {
+
     video.volume = Number(volumeSlider.value);
     video.muted = video.volume === 0;
+
     updateMuteButton();
   });
+
+  /* MUTE / UNMUTE */
 
   muteButton?.addEventListener("click", () => {
+
     video.muted = !video.muted;
+
     updateMuteButton();
   });
 
+  /* VIDEO EVENTS */
+
   video.addEventListener("loadedmetadata", updateProgress);
-  video.addEventListener("timeupdate", updateProgress);
   video.addEventListener("durationchange", updateProgress);
+  video.addEventListener("timeupdate", updateProgress);
 
-video.addEventListener("ended", async () => {
-  // Stop first BGM completely
-  stopFade();
+  /* VIDEO NATURALLY COMPLETED */
 
-  if (birthdaySong) {
-    birthdaySong.pause();
-    birthdaySong.volume = originalMusicVolume;
-  }
+  video.addEventListener("ended", async () => {
 
-  musicWasPlaying = false;
-
-  // Start second BGM only after natural video completion
-  if (secondSong) {
-    secondSong.currentTime = 0;
-
-    try {
-      await secondSong.play();
-    } catch (error) {
-      console.warn("Second music could not start.", error);
+    if (birthdaySong) {
+      birthdaySong.pause();
+      birthdaySong.volume = originalMusicVolume;
     }
-  }
-});
+
+    musicWasPlaying = false;
+    videoSessionStarted = false;
+
+    if (secondSong) {
+
+      secondSong.currentTime = 0;
+
+      try {
+        await secondSong.play();
+      } catch (error) {
+        console.warn("Second background music could not start.", error);
+      }
+    }
+  });
+
+  /* VIDEO ERROR */
 
   video.addEventListener("error", () => {
-    console.warn("Video could not load. Check the video source.");
+
+    console.warn(
+      "Video could not load. Check the video URL, format and network."
+    );
+
+    restoreFirstMusic();
   });
+
+  /* INITIALIZE */
 
   updateProgress();
   updateMuteButton();
+
 });
