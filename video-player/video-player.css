@@ -1,96 +1,99 @@
+
 /* =====================================================
-   PREMIUM ROMANTIC BIRTHDAY VIDEO PLAYER
+   PREMIUM ROMANTIC VIDEO PLAYER — NEW DESIGN
 ===================================================== */
 
 .video-player-section {
   width: 100%;
-  max-width: 760px;
-  margin: 45px auto 30px;
-  padding: 0 15px;
+  max-width: 820px;
+  margin: 50px auto 35px;
+  padding: 0 16px;
   text-align: center;
 }
 
 .video-player-section h2 {
-  margin-bottom: 22px;
-  color: #704052;
+  margin-bottom: 25px;
+  color: #87435f;
   font-family: "Playfair Display", serif;
-  font-size: clamp(24px, 5vw, 32px);
+  font-size: clamp(25px, 5vw, 35px);
   font-weight: 600;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.5px;
 }
 
-/* Main video card */
+/* Main glass card */
 
 .birthday-video-wrapper {
   position: relative;
   width: 100%;
+  padding: 10px;
   overflow: hidden;
-  padding: 8px;
   background: linear-gradient(
     145deg,
     #fffafd,
-    #ffe8f1,
-    #fff5f8
+    #ffe6ef 55%,
+    #fff8fa
   );
-  border: 1px solid #f1c8d9;
-  border-radius: 24px;
+  border: 1px solid rgba(214, 107, 152, 0.3);
+  border-radius: 27px;
   box-shadow:
-    0 15px 40px rgba(166, 62, 109, 0.16),
-    0 3px 12px rgba(166, 62, 109, 0.08);
+    0 20px 55px rgba(166, 62, 109, 0.15),
+    0 5px 15px rgba(166, 62, 109, 0.08);
 }
 
-/* Video display */
+/* Video screen */
 
 .birthday-video-wrapper video {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 75vh;
-  background: #171219;
+  max-height: 72vh;
   object-fit: contain;
-  border-radius: 17px;
+  background: #171219;
+  border-radius: 19px;
 }
 
-/* Player controls panel */
+/* Controls panel */
 
 .birthday-video-controls {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 11px;
-  margin-top: 8px;
-  padding: 16px 10px;
-  background: linear-gradient(
-    135deg,
-    #fff8fb,
-    #fff0f5
-  );
-  border-radius: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 17px 13px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(237, 200, 216, 0.8);
+  border-radius: 19px;
+  box-shadow: inset 0 1px 5px rgba(166, 62, 109, 0.04);
 }
 
-/* Buttons */
+/* Common buttons */
 
 .birthday-video-controls button {
-  min-width: 68px;
-  min-height: 42px;
-  padding: 0 13px;
-  border: 1px solid #edc8d8;
-  border-radius: 12px;
-  background: #ffffff;
-  color: #914b69;
+  min-width: 65px;
+  min-height: 43px;
+  padding: 0 15px;
+  border: 1px solid #e9c1d2;
+  border-radius: 13px;
+  background: #fffafd;
+  color: #87435f;
   font-family: "Poppins", sans-serif;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 3px 9px rgba(166, 62, 109, 0.06);
-  transition: all 0.25s ease;
+  box-shadow: 0 4px 12px rgba(166, 62, 109, 0.07);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .birthday-video-controls button:not(:disabled):hover {
-  background: #fce4ee;
+  background: #ffe6ef;
   border-color: #d66b98;
   transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(166, 62, 109, 0.12);
 }
 
 .birthday-video-controls button:active {
@@ -98,62 +101,64 @@
 }
 
 .birthday-video-controls button:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: not-allowed;
-  box-shadow: none;
+}
+
+/* Primary play button */
+
+.birthday-video-controls #videoPlayButton {
+  background: linear-gradient(135deg, #d66b98, #a63e6d);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 5px 15px rgba(166, 62, 109, 0.2);
 }
 
 /* Download button */
 
 .birthday-video-controls .video-download-button {
-  min-width: 95px;
-  background: linear-gradient(
-    135deg,
-    #d66b98,
-    #a63e6d
-  );
-  border: none;
+  min-width: 100px;
+  background: linear-gradient(135deg, #d66b98, #a63e6d);
   color: #ffffff;
+  border: none;
   font-weight: 600;
-  letter-spacing: 0.3px;
 }
 
 .birthday-video-controls .video-download-button:disabled {
   background: #d9a8bc;
   color: #ffffff;
-  opacity: 0.55;
 }
 
-/* Progress bar */
+/* Timeline */
 
 .video-progress {
-  flex: 1 1 120px;
+  flex: 1 1 130px;
   min-width: 100px;
   height: 6px;
-  accent-color: #d66b98;
+  accent-color: #c75b88;
   cursor: pointer;
 }
 
-/* Time display */
+/* Time */
 
 .video-time {
   color: #765365;
   font-family: "Poppins", sans-serif;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-/* Volume control */
+/* Volume */
 
 .video-volume {
-  width: 75px;
-  accent-color: #d66b98;
+  width: 85px;
+  accent-color: #c75b88;
   cursor: pointer;
 }
 
-/* Focus accessibility */
+/* Keyboard focus */
 
 .birthday-video-controls button:focus-visible,
 .video-progress:focus-visible,
@@ -162,48 +167,77 @@
   outline-offset: 3px;
 }
 
-/* Mobile responsive */
+/* Tablet */
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .video-player-section {
+    max-width: 720px;
+  }
+
+  .birthday-video-controls {
+    gap: 10px;
+  }
+}
+
+/* Mobile */
 
 @media (max-width: 600px) {
   .video-player-section {
-    margin-top: 32px;
-    padding: 0 8px;
+    margin: 32px auto 25px;
+    padding: 0 9px;
+  }
+
+  .video-player-section h2 {
+    margin-bottom: 18px;
+    font-size: 25px;
   }
 
   .birthday-video-wrapper {
     padding: 6px;
-    border-radius: 18px;
+    border-radius: 19px;
   }
 
   .birthday-video-wrapper video {
-    border-radius: 13px;
+    max-height: 55vh;
+    border-radius: 14px;
   }
 
   .birthday-video-controls {
     gap: 8px;
     padding: 12px 7px;
+    border-radius: 14px;
   }
 
   .birthday-video-controls button {
-    min-width: 58px;
-    min-height: 39px;
-    padding: 0 9px;
+    min-width: 55px;
+    min-height: 40px;
+    padding: 0 10px;
     font-size: 12px;
+    border-radius: 10px;
   }
 
   .birthday-video-controls .video-download-button {
-    min-width: 85px;
-  }
-
-  .video-volume {
-    width: 60px;
-  }
-
-  .video-time {
-    font-size: 11px;
+    min-width: 82px;
   }
 
   .video-progress {
-    min-width: 85px;
+    flex: 1 1 100px;
+    min-width: 75px;
+  }
+
+  .video-volume {
+    width: 58px;
+  }
+
+  .video-time {
+    font-size: 10px;
+  }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .birthday-video-controls button {
+    transition: none;
   }
 }
