@@ -577,65 +577,116 @@ if (!reducedMotion) {
     if (!document.hidden) createSparkle();  
   }, isSmallScreen ? 1200 : 750);  
 }  
-  
-/* =========================================================  
-   MUSIC PLAYER + REACTIVE HEART  
-========================================================= */  
-  
-const birthdaySong = $("#birthdaySong");  
-const musicButton = $("#musicButton");  
-const musicLabel = $("#musicLabel");  
-  
-function updateMusicButton(isPlaying) {  
-  if (musicButton) {  
-    musicButton.classList.toggle("is-playing", isPlaying);  
-    musicButton.setAttribute("aria-pressed", String(isPlaying));  
-    musicButton.setAttribute(  
-      "aria-label",  
-      isPlaying ? "Pause birthday music" : "Play birthday music"  
-    );  
-  }  
-  
-  if (musicLabel) {  
-    musicLabel.textContent = isPlaying ? "Pause Music" : "Play Music";  
-  }  
-}  
-  
-if (birthdaySong && musicButton) {  
-  birthdaySong.addEventListener("play", () => {  
-    updateMusicButton(true);  
-  });  
-  
-  birthdaySong.addEventListener("pause", () => {  
-    updateMusicButton(false);  
-  });  
-  
-  birthdaySong.addEventListener("ended", () => {  
-    updateMusicButton(false);  
-  });  
-  
-  musicButton.addEventListener("click", async () => {  
-    if (birthdaySong.paused) {  
-      try {  
-        await birthdaySong.play();  
-      } catch (error) {  
-        updateMusicButton(false);  
-  
-console.warn(
-  "Music could not start. Check AUD-20261018-WA0000.mp3.",
-  error
-);
-      }  
-    } else {  
-      birthdaySong.pause();  
-    }  
-  });  
-  
-  birthdaySong.addEventListener("error", () => {  
-    updateMusicButton(false);  
-console.warn("Music file not found. Check AUD-20261018-WA0000.mp3.");
-  });  
-}  
+
+
+/* =========================================================
+   MUSIC PLAYER + REACTIVE HEART
+========================================================= */
+
+const birthdaySong = $("#birthdaySong");
+const secondBirthdaySong = $("#secondBirthdaySong");
+const birthdayVideo = $("#birthdayVideo");
+
+const musicButton = $("#musicButton");
+const musicLabel = $("#musicLabel");
+
+let activeMusicTrack = birthdaySong;
+
+function updateMusicButton(isPlaying) {
+  if (musicButton) {
+    musicButton.classList.toggle("is-playing", isPlaying);
+
+    musicButton.setAttribute(
+      "aria-pressed",
+      String(isPlaying)
+    );
+
+    musicButton.setAttribute(
+      "aria-label",
+      isPlaying ? "Pause birthday music" : "Play birthday music"
+    );
+  }
+
+  if (musicLabel) {
+    musicLabel.textContent = isPlaying
+      ? "Pause Music"
+      : "Play Music";
+  }
+}
+
+/* SETUP BOTH MUSIC TRACKS */
+
+function setupMusicTrack(track) {
+  if (!track) return;
+
+  track.addEventListener("play", () => {
+    activeMusicTrack = track;
+
+    const otherTrack =
+      track === birthdaySong
+        ? secondBirthdaySong
+        : birthdaySong;
+
+    if (otherTrack && !otherTrack.paused) {
+      otherTrack.pause();
+    }
+
+    updateMusicButton(true);
+  });
+
+  track.addEventListener("pause", () => {
+    if (track === activeMusicTrack) {
+      updateMusicButton(false);
+    }
+  });
+
+  track.addEventListener("ended", () => {
+    if (track === activeMusicTrack) {
+      updateMusicButton(false);
+    }
+  });
+
+  track.addEventListener("error", () => {
+    console.warn("Music file could not load:", track.id);
+
+    if (track === activeMusicTrack) {
+      updateMusicButton(false);
+    }
+  });
+}
+
+setupMusicTrack(birthdaySong);
+setupMusicTrack(secondBirthdaySong);
+
+/* FLOATING MUSIC BUTTON */
+
+if (musicButton) {
+  musicButton.addEventListener("click", async () => {
+
+    if (!activeMusicTrack) return;
+
+    // Do not allow background music to overlap a playing video.
+    if (
+      birthdayVideo &&
+      !birthdayVideo.paused &&
+      !birthdayVideo.ended
+    ) {
+      return;
+    }
+
+    if (activeMusicTrack.paused) {
+      try {
+        await activeMusicTrack.play();
+      } catch (error) {
+        updateMusicButton(false);
+
+        console.warn("Music could not start.", error);
+      }
+    } else {
+      activeMusicTrack.pause();
+    }
+  });
+}
   
 /* =========================================================  
    PHOTO VIEWER  
