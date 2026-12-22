@@ -11,8 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="./video-player/video-player.css">
+<script src="script.js" defer></script>
+<script src="./video-player/video-player.js" defer></script>
 </head>
 
 <body>
@@ -54,19 +56,23 @@
 
   <!-- Music -->
 <audio id="birthdaySong" loop preload="none">
-<source src="./AUD-20261018-WA0000.mp3" type="audio/mpeg">
+  <source src="./AUD-20261018-WA0000.mp3" type="audio/mpeg">
 </audio>
 
-  <button
-    id="musicButton"
-    class="music-button"
-    type="button"
-    aria-label="Play birthday music"
-    aria-pressed="false"
-  >
-    ♫ <span id="musicLabel">Play Music</span>
-    <span id="musicHeart" aria-hidden="true">♡</span>
-  </button>
+<audio id="secondBirthdaySong" preload="none">
+  <source src="./Nee Kattum Selai _ A.R.Rahman 🎼 5.1 SURROUND 🎧 BASS BOOSTED 🎧 SVP Beats _ Pudhiya Mannargal(MP3_320K).mp3" type="audio/mpeg">
+</audio>
+
+<button
+  id="musicButton"
+  class="music-button"
+  type="button"
+  aria-label="Play birthday music"
+  aria-pressed="false"
+>
+  ♫ <span id="musicLabel">Play Music</span>
+  <span id="musicHeart" aria-hidden="true">♡</span>
+</button>
 
   <main class="story">
 
@@ -514,18 +520,76 @@ With lots of love! ❤️♾️
           ↺ Relive Our Story
         </button>
 
-<!-- TEMPORARY DD STREAM TEST -->
-<section class="video-test-section">
+<!-- PREMIUM BIRTHDAY VIDEO PLAYER -->
+<section class="video-player-section">
   <h2>Our Special Video 🎬</h2>
 
-  <div class="video-test-frame">
-    <iframe
-      src="https://ddstream.dpdns.org/watch?path=6b29e30dd5c8c055ba932158"
-      title="Birthday Special Video"
-      allow="autoplay; fullscreen; picture-in-picture"
-      allowfullscreen
-      loading="lazy">
-    </iframe>
+  <div class="birthday-video-wrapper">
+
+    <video
+      id="birthdayVideo"
+      preload="metadata"
+      playsinline
+    >
+      <source
+        src="https://ddstreamnew-c222aad3fc98.herokuapp.com/download?path=6b29e30dd5c8c055ba932158"
+        type="video/mp4"
+      >
+      Your browser does not support video playback.
+    </video>
+
+    <div class="birthday-video-controls">
+
+      <button id="videoPlayButton" type="button">
+        Play
+      </button>
+
+      <button id="videoPauseButton" type="button">
+        Pause
+      </button>
+
+      <button id="videoStopButton" type="button">
+        Stop
+      </button>
+
+      <span id="videoCurrentTime" class="video-time">
+        00:00
+      </span>
+
+      <input
+        id="videoProgress"
+        class="video-progress"
+        type="range"
+        min="0"
+        max="100"
+        value="0"
+        aria-label="Video progress"
+      >
+
+      <span id="videoDuration" class="video-time">
+        00:00
+      </span>
+
+      <button id="videoMuteButton" type="button">
+        Mute
+      </button>
+
+      <input
+        id="videoVolume"
+        class="video-volume"
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        value="1"
+        aria-label="Video volume"
+      >
+
+      <button id="videoFullscreenButton" type="button">
+        Fullscreen
+      </button>
+
+    </div>
   </div>
 </section>
 
