@@ -16,7 +16,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const durationDisplay = document.querySelector("#videoDuration");
   const volumeSlider = document.querySelector("#videoVolume");
   const muteButton = document.querySelector("#videoMuteButton");
-  const fullscreenButton = document.querySelector("#videoFullscreenButton");
 
   const birthdaySong = document.querySelector("#birthdaySong");
   const secondSong = document.querySelector("#secondBirthdaySong");
@@ -59,45 +58,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function stopFade() {
-    if (fadeFrame !== null) {
-      cancelAnimationFrame(fadeFrame);
-      fadeFrame = null;
-    }
+    function fadeOutMusic() {
+    if (!birthdaySong || birthdaySong.paused) return;
+
+    // Save current music position
+    savedMusicTime = birthdaySong.currentTime;
+    musicWasPlaying = true;
+    originalMusicVolume = birthdaySong.volume;
+
+    // Stop first BGM immediately
+    birthdaySong.pause();
+    birthdaySong.volume = originalMusicVolume;
   }
-
-  function fadeOutMusic() {
-  if (!birthdaySong) return;
-
-  if (birthdaySong.paused) return;
-
-  if (fadeFrame !== null) return;
-
-  savedMusicTime = birthdaySong.currentTime;
-  musicWasPlaying = true;
-  originalMusicVolume = birthdaySong.volume;
-
-    const startVolume = birthdaySong.volume;
-    const startTime = performance.now();
-    const fadeDuration = 1000;
-
-    function fade(timestamp) {
-      const elapsed = timestamp - startTime;
-      const progressValue = Math.min(elapsed / fadeDuration, 1);
-
-      birthdaySong.volume = Math.max(
-        0,
-        startVolume * (1 - progressValue)
-      );
-
-      if (progressValue < 1) {
-        fadeFrame = requestAnimationFrame(fade);
-} else {
-  savedMusicTime = birthdaySong.currentTime;
-  birthdaySong.pause();
-  birthdaySong.volume = originalMusicVolume;
-  fadeFrame = null;
-}
     }
 
     fadeFrame = requestAnimationFrame(fade);
@@ -184,22 +156,6 @@ async function playVideo() {
     muteButton.setAttribute("aria-pressed", String(video.muted));
   }
 
-  async function toggleFullscreen() {
-  try {
-    if (!document.fullscreenElement) {
-      if (video.requestFullscreen) {
-        await video.requestFullscreen();
-      } else if (video.webkitEnterFullscreen) {
-        video.webkitEnterFullscreen();
-      }
-    } else {
-      await document.exitFullscreen();
-    }
-  } catch (error) {
-    console.warn("Fullscreen is unavailable.", error);
-  }
-}
-
   playButton?.addEventListener("click", playVideo);
   pauseButton?.addEventListener("click", pauseVideo);
   stopButton?.addEventListener("click", stopVideo);
@@ -221,8 +177,6 @@ async function playVideo() {
     video.muted = !video.muted;
     updateMuteButton();
   });
-
-  fullscreenButton?.addEventListener("click", toggleFullscreen);
 
   video.addEventListener("loadedmetadata", updateProgress);
   video.addEventListener("timeupdate", updateProgress);
