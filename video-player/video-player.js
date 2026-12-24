@@ -30,8 +30,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let savedMusic = null;
   let videoSessionStarted = false;
-  let lastVolume = 1;
   let isSeeking = false;
+  let isStopping = false;
+  let lastVolume = 1;
 
   /* TIME FORMAT */
 
@@ -69,6 +70,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* BACKGROUND MUSIC */
 
+  function getPlayingMusic() {
+    return [birthdaySong, secondSong].find(
+      track => track && !track.paused && !track.ended
+    ) || null;
+  }
+
   function pauseAllMusic() {
     [birthdaySong, secondSong].forEach(track => {
       if (track && !track.paused) {
@@ -78,11 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function saveAndPauseMusic() {
-    savedMusic = null;
-
-    const playingTrack = [birthdaySong, secondSong].find(
-      track => track && !track.paused && !track.ended
-    );
+    const playingTrack = getPlayingMusic();
 
     if (playingTrack) {
       savedMusic = {
@@ -91,39 +94,91 @@ document.addEventListener("DOMContentLoaded", () => {
         volume: playingTrack.volume,
         muted: playingTrack.muted
       };
+    } else {
+      savedMusic = null;
     }
 
     pauseAllMusic();
   }
 
-  async function playSecondSong() {
+  function updateSavedMusicPosition() {
+    if (!savedMusic || !savedMusic.track) return;
+
+    const playingTrack = getPlayingMusic();
+
+    if (playingTrack === savedMusic.track) {
+      savedMusic.currentTime = playingTrack.currentTime;
+      savedMusic.volume = playingTrack.volume;
+      savedMusic.muted = playingTrack.muted;
+    }
+  }
+
+  async function resumeSavedMusic() {
+    if (!savedMusic || !savedMusic.track) return;
+
+    const music = savedMusic;
+
     pauseAllMusic();
 
-    savedMusic = null;
-    videoSessionStarted = false;
+    try {
+      music.track.currentTime = music.currentTime;
+      music.track.volume = music.volume;
+      music.track.muted = music.muted;
 
-    if (!secondSong) {
-      console.warn("Second birthday song element not found.");
+      await music.track.play();
+    } catch (error) {
+      console.warn("Background music could not resume.", error);
+    }
+  }
+
+  async function finishVideoMusic() {
+    const music = savedMusic;
+
+    videoSessionStarted = false;
+    savedMusic = null;
+
+    pauseAllMusic();
+
+    if (!music || !music.track) {
       return;
     }
 
-    try {
-      secondSong.currentTime = 0;
-      secondSong.muted = false;
-      await secondSong.play();
-    } catch (error) {
-      console.warn(
-        "Second song could not start automatically. Browser interaction may be required.",
-        error
-      );
+    // Song 1 switches to Song 2 only after the video fully ends.
+    if (music.track === birthdaySong) {
+      if (!secondSong) {
+        console.warn("Second birthday song element not found.");
+        return;
+      }
+
+      try {
+        // Preserve Song 2's existing position.
+        await secondSong.play();
+      } catch (error) {
+        console.warn("Second song could not start automatically.", error);
+      }
+
+      return;
+    }
+
+    // If Song 2 was already active, resume Song 2.
+    if (music.track === secondSong) {
+      try {
+        secondSong.currentTime = music.currentTime;
+        secondSong.volume = music.volume;
+        secondSong.muted = music.muted;
+
+        await secondSong.play();
+      } catch (error) {
+        console.warn("Second song could not resume.", error);
+      }
     }
   }
 
-  async function restoreSavedSong() {
+  async function restoreSavedMusic() {
     const music = savedMusic;
 
-    savedMusic = null;
     videoSessionStarted = false;
+    savedMusic = null;
 
     pauseAllMusic();
 
@@ -133,6 +188,7 @@ document.addEventListener("DOMContentLoaded", () => {
       music.track.currentTime = music.currentTime;
       music.track.volume = music.volume;
       music.track.muted = music.muted;
+
       await music.track.play();
     } catch (error) {
       console.warn("Previous song could not resume.", error);
@@ -144,16 +200,14 @@ document.addEventListener("DOMContentLoaded", () => {
   async function playVideo() {
     if (!video.paused) return;
 
-    if (!videoSessionStarted) {
-      saveAndPauseMusic();
-      videoSessionStarted = true;
-    }
-
     try {
       await video.play();
     } catch (error) {
       console.warn("Video playback failed.", error);
-      await restoreSavedSong();
+
+      if (videoSessionStarted) {
+        await restoreSavedMusic();
+      }
     }
   }
 
@@ -162,6 +216,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function stopVideo() {
+    if (videoSessionStarted) {
+      updateSavedMusicPosition();
+    }
+
+    isStopping = true;
+
     video.pause();
 
     try {
@@ -172,10 +232,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     updateProgress();
 
-    // Stop button also moves to Song 2.
     if (videoSessionStarted) {
-      await playSecondSong();
+      await restoreSavedMusic();
     }
+
+    isStopping = false;
   }
 
   /* MUTE */
@@ -213,7 +274,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateMuteButton();
   }
 
-  /* NATIVE VIDEO FULLSCREEN */
+  /* FULLSCREEN */
 
   async function toggleFullscreen() {
     try {
@@ -230,7 +291,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // Enable native video controls only in fullscreen.
       video.controls = true;
 
       if (video.requestFullscreen) {
@@ -367,25 +427,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* VIDEO EVENTS */
 
-  video.addEventListener("loadedmetadata", updateProgress);
-  video.addEventListener("durationchange", updateProgress);
-  video.addEventListener("timeupdate", updateProgress);
-  video.addEventListener("seeked", updateProgress);
-  video.addEventListener("volumechange", updateMuteButton);
+  video.addEventListener("play", () => {
+    if (!videoSessionStarted) {
+      videoSessionStarted = true;
+      saveAndPauseMusic();
+    } else {
+      updateSavedMusicPosition();
+      pauseAllMusic();
+    }
+  });
 
-  // Video completed: always play Song 2.
+  video.addEventListener("pause", () => {
+    if (isStopping || video.ended || !videoSessionStarted) {
+      return;
+    }
+
+    resumeSavedMusic();
+  });
+
   video.addEventListener("ended", () => {
     updateProgress();
-    playSecondSong();
+    finishVideoMusic();
   });
 
   video.addEventListener("error", () => {
     console.warn("Video could not load. Check the video URL.");
 
     if (videoSessionStarted) {
-      restoreSavedSong();
+      restoreSavedMusic();
     }
   });
+
+  video.addEventListener("loadedmetadata", updateProgress);
+  video.addEventListener("durationchange", updateProgress);
+  video.addEventListener("timeupdate", updateProgress);
+  video.addEventListener("seeked", updateProgress);
+  video.addEventListener("volumechange", updateMuteButton);
 
   document.addEventListener("fullscreenchange", updateFullscreenButton);
   document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
@@ -438,7 +515,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       case "arrowleft":
         event.preventDefault();
-
         video.currentTime = Math.max(0, video.currentTime - 5);
         break;
 
