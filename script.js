@@ -579,9 +579,11 @@ if (!reducedMotion) {
 }  
 
 
+
 /* =========================================================
-   MUSIC PLAYER + REACTIVE HEART
+   SINGLE MUSIC CONTROL — TWO SONGS
 ========================================================= */
+
 const birthdaySong = $("#birthdaySong");
 const secondBirthdaySong = $("#secondBirthdaySong");
 const birthdayVideo = $("#birthdayVideo");
@@ -589,60 +591,23 @@ const birthdayVideo = $("#birthdayVideo");
 const musicButton = $("#musicButton");
 const musicLabel = $("#musicLabel");
 
-const firstSongButton = $("#firstSongButton");
-const firstSongLabel = $("#firstSongLabel");
-
-const secondSongButton = $("#secondSongButton");
-const secondSongLabel = $("#secondSongLabel");
-
 let activeMusicTrack = birthdaySong;
 
-function updateMusicButton(isPlaying) {
-  if (!musicButton) return;
+function updateMusicButton() {
+  if (!musicButton || !musicLabel) return;
 
-  musicButton.setAttribute("aria-pressed", String(isPlaying));
+  const isPlaying =
+    activeMusicTrack &&
+    !activeMusicTrack.paused &&
+    !activeMusicTrack.ended;
 
-  if (musicLabel) {
-    musicLabel.textContent = isPlaying ? "Pause Music" : "Play Music";
-  }
-}
-
-function updateTrackButton(track, button, label, songName) {
-  if (!track || !button) return;
-
-  const isPlaying = !track.paused && !track.ended;
-
-  button.setAttribute("aria-pressed", String(isPlaying));
-  button.setAttribute(
+  musicButton.setAttribute("aria-pressed", String(Boolean(isPlaying)));
+  musicButton.setAttribute(
     "aria-label",
-    `${isPlaying ? "Pause" : "Play"} ${songName}`
+    isPlaying ? "Pause birthday music" : "Play birthday music"
   );
 
-  if (label) {
-    label.textContent = isPlaying
-      ? `Pause ${songName}`
-      : `Play ${songName}`;
-  }
-}
-
-function updateAllMusicButtons() {
-  updateTrackButton(
-    birthdaySong,
-    firstSongButton,
-    firstSongLabel,
-    "Song 1"
-  );
-
-  updateTrackButton(
-    secondBirthdaySong,
-    secondSongButton,
-    secondSongLabel,
-    "Song 2"
-  );
-
-  updateMusicButton(
-    activeMusicTrack && !activeMusicTrack.paused && !activeMusicTrack.ended
-  );
+  musicLabel.textContent = isPlaying ? "Pause Music" : "Play Music";
 }
 
 function setupMusicTrack(track) {
@@ -658,50 +623,43 @@ function setupMusicTrack(track) {
       otherTrack.pause();
     }
 
-    updateAllMusicButtons();
+    updateMusicButton();
   });
 
-  track.addEventListener("pause", updateAllMusicButtons);
-  track.addEventListener("ended", updateAllMusicButtons);
-  track.addEventListener("error", updateAllMusicButtons);
+  track.addEventListener("pause", updateMusicButton);
+  track.addEventListener("ended", updateMusicButton);
+
+  track.addEventListener("error", () => {
+    console.warn("Music file could not load:", track.id);
+    updateMusicButton();
+  });
 }
 
 setupMusicTrack(birthdaySong);
 setupMusicTrack(secondBirthdaySong);
 
-async function toggleMusicTrack(track) {
-  if (!track) return;
+musicButton?.addEventListener("click", async () => {
+  if (!activeMusicTrack) return;
 
+  // Don't start background music while the video is playing.
   if (birthdayVideo && !birthdayVideo.paused && !birthdayVideo.ended) {
     return;
   }
 
-  if (!track.paused) {
-    track.pause();
+  if (!activeMusicTrack.paused) {
+    activeMusicTrack.pause();
     return;
   }
 
   try {
-    await track.play();
+    await activeMusicTrack.play();
   } catch (error) {
-    console.warn("Music playback failed:", track.id, error);
-    updateAllMusicButtons();
+    console.warn("Music playback failed:", error);
+    updateMusicButton();
   }
-}
-
-firstSongButton?.addEventListener("click", () => {
-  toggleMusicTrack(birthdaySong);
 });
 
-secondSongButton?.addEventListener("click", () => {
-  toggleMusicTrack(secondBirthdaySong);
-});
-
-musicButton?.addEventListener("click", () => {
-  toggleMusicTrack(activeMusicTrack);
-});
-
-updateAllMusicButtons();
+updateMusicButton();
   
 /* =========================================================  
    PHOTO VIEWER  
