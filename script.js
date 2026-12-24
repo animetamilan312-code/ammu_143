@@ -578,8 +578,6 @@ if (!reducedMotion) {
   }, isSmallScreen ? 1200 : 750);  
 }  
 
-
-
 /* =========================================================
    SINGLE MUSIC CONTROL — TWO SONGS
 ========================================================= */
@@ -590,6 +588,7 @@ const birthdayVideo = $("#birthdayVideo");
 
 const musicButton = $("#musicButton");
 const musicLabel = $("#musicLabel");
+const musicHeart = $("#musicHeart");
 
 let activeMusicTrack = birthdaySong;
 
@@ -600,6 +599,8 @@ function updateMusicButton() {
     activeMusicTrack &&
     !activeMusicTrack.paused &&
     !activeMusicTrack.ended;
+
+  musicButton.classList.toggle("is-playing", Boolean(isPlaying));
 
   musicButton.setAttribute("aria-pressed", String(Boolean(isPlaying)));
   musicButton.setAttribute(
@@ -641,7 +642,7 @@ setupMusicTrack(secondBirthdaySong);
 musicButton?.addEventListener("click", async () => {
   if (!activeMusicTrack) return;
 
-  // Don't start background music while the video is playing.
+  // Prevent music from starting while the video is playing.
   if (birthdayVideo && !birthdayVideo.paused && !birthdayVideo.ended) {
     return;
   }
