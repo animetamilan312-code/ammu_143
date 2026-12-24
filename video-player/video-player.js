@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ).padStart(2, "0")}`;
   }
 
-  /* UPDATE TIMELINE */
+  /* TIMELINE */
 
   function updateProgress() {
     if (currentTimeDisplay) {
@@ -67,14 +67,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  /* SAVE CURRENT BACKGROUND SONG */
+  /* BACKGROUND MUSIC */
 
-  function saveBackgroundMusic() {
+  function pauseAllMusic() {
+    [birthdaySong, secondSong].forEach(track => {
+      if (track && !track.paused) {
+        track.pause();
+      }
+    });
+  }
+
+  function saveAndPauseMusic() {
     savedMusic = null;
 
-    const tracks = [birthdaySong, secondSong].filter(Boolean);
-
-    const playingTrack = tracks.find(track => !track.paused && !track.ended);
+    const playingTrack = [birthdaySong, secondSong].find(
+      track => track && !track.paused && !track.ended
+    );
 
     if (playingTrack) {
       savedMusic = {
@@ -85,39 +93,59 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     }
 
-    tracks.forEach(track => track.pause());
+    pauseAllMusic();
   }
 
-  /* RESTORE PREVIOUS BACKGROUND SONG */
+  async function playSecondSong() {
+    pauseAllMusic();
 
-  async function restoreBackgroundMusic() {
-    if (!savedMusic || !savedMusic.track) {
-      videoSessionStarted = false;
+    savedMusic = null;
+    videoSessionStarted = false;
+
+    if (!secondSong) {
+      console.warn("Second birthday song element not found.");
       return;
     }
 
+    try {
+      secondSong.currentTime = 0;
+      secondSong.muted = false;
+      await secondSong.play();
+    } catch (error) {
+      console.warn(
+        "Second song could not start automatically. Browser interaction may be required.",
+        error
+      );
+    }
+  }
+
+  async function restoreSavedSong() {
     const music = savedMusic;
+
     savedMusic = null;
     videoSessionStarted = false;
+
+    pauseAllMusic();
+
+    if (!music || !music.track) return;
 
     try {
       music.track.currentTime = music.currentTime;
       music.track.volume = music.volume;
       music.track.muted = music.muted;
-
       await music.track.play();
     } catch (error) {
-      console.warn("Background music could not resume automatically.", error);
+      console.warn("Previous song could not resume.", error);
     }
   }
 
-  /* PLAY VIDEO */
+  /* VIDEO PLAYBACK */
 
   async function playVideo() {
     if (!video.paused) return;
 
     if (!videoSessionStarted) {
-      saveBackgroundMusic();
+      saveAndPauseMusic();
       videoSessionStarted = true;
     }
 
@@ -125,17 +153,13 @@ document.addEventListener("DOMContentLoaded", () => {
       await video.play();
     } catch (error) {
       console.warn("Video playback failed.", error);
-      await restoreBackgroundMusic();
+      await restoreSavedSong();
     }
   }
-
-  /* PAUSE VIDEO */
 
   function pauseVideo() {
     video.pause();
   }
-
-  /* STOP VIDEO */
 
   async function stopVideo() {
     video.pause();
@@ -148,10 +172,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     updateProgress();
 
-    await restoreBackgroundMusic();
+    // Stop button also moves to Song 2.
+    if (videoSessionStarted) {
+      await playSecondSong();
+    }
   }
 
-  /* MUTE CONTROL */
+  /* MUTE */
 
   function updateMuteButton() {
     if (!muteButton) return;
@@ -186,18 +213,36 @@ document.addEventListener("DOMContentLoaded", () => {
     updateMuteButton();
   }
 
-  /* FULLSCREEN */
+  /* NATIVE VIDEO FULLSCREEN */
 
   async function toggleFullscreen() {
     try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
-      } else if (wrapper.requestFullscreen) {
-        await wrapper.requestFullscreen();
+      if (
+        document.fullscreenElement === video ||
+        document.webkitFullscreenElement === video
+      ) {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+
+        return;
+      }
+
+      // Enable native video controls only in fullscreen.
+      video.controls = true;
+
+      if (video.requestFullscreen) {
+        await video.requestFullscreen();
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
       } else {
-        console.warn("Fullscreen is not supported by this browser.");
+        video.controls = false;
+        console.warn("Native video fullscreen is not supported.");
       }
     } catch (error) {
+      video.controls = false;
       console.warn("Fullscreen could not be opened.", error);
     }
   }
@@ -205,13 +250,20 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateFullscreenButton() {
     if (!fullscreenButton) return;
 
-    const active = Boolean(document.fullscreenElement);
+    const active =
+      document.fullscreenElement === video ||
+      document.webkitFullscreenElement === video ||
+      Boolean(video.webkitDisplayingFullscreen);
 
-    fullscreenButton.innerHTML = active ? "⛶" : "⛶";
+    if (!active) {
+      video.controls = false;
+    }
+
     fullscreenButton.setAttribute(
       "aria-label",
       active ? "Exit fullscreen" : "Enter fullscreen"
     );
+
     fullscreenButton.title = active ? "Exit fullscreen" : "Fullscreen";
   }
 
@@ -243,7 +295,10 @@ document.addEventListener("DOMContentLoaded", () => {
       "aria-label",
       active ? "Exit Picture in Picture" : "Picture in Picture"
     );
-    pipButton.title = active ? "Exit Picture in Picture" : "Picture in Picture";
+
+    pipButton.title = active
+      ? "Exit Picture in Picture"
+      : "Picture in Picture";
   }
 
   /* PLAYBACK SPEED */
@@ -270,14 +325,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   speedSelect?.addEventListener("change", updatePlaybackSpeed);
 
-  /* SEEK CONTROL */
+  /* SEEK */
 
   progress?.addEventListener("input", () => {
     isSeeking = true;
 
     if (Number.isFinite(video.duration) && video.duration > 0) {
-      const percentage = Number(progress.value) / 100;
-      const previewTime = percentage * video.duration;
+      const previewTime =
+        (Number(progress.value) / 100) * video.duration;
 
       if (currentTimeDisplay) {
         currentTimeDisplay.textContent = formatTime(previewTime);
@@ -295,7 +350,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateProgress();
   });
 
-  /* VOLUME SLIDER */
+  /* VOLUME */
 
   volumeSlider?.addEventListener("input", () => {
     const volume = Math.max(0, Math.min(1, Number(volumeSlider.value)));
@@ -316,23 +371,27 @@ document.addEventListener("DOMContentLoaded", () => {
   video.addEventListener("durationchange", updateProgress);
   video.addEventListener("timeupdate", updateProgress);
   video.addEventListener("seeked", updateProgress);
-
   video.addEventListener("volumechange", updateMuteButton);
 
+  // Video completed: always play Song 2.
   video.addEventListener("ended", () => {
     updateProgress();
-    restoreBackgroundMusic();
+    playSecondSong();
   });
 
   video.addEventListener("error", () => {
-    console.warn("Video could not load. Check the video URL and network.");
+    console.warn("Video could not load. Check the video URL.");
 
     if (videoSessionStarted) {
-      restoreBackgroundMusic();
+      restoreSavedSong();
     }
   });
 
   document.addEventListener("fullscreenchange", updateFullscreenButton);
+  document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
+
+  video.addEventListener("webkitendfullscreen", updateFullscreenButton);
+
   document.addEventListener("enterpictureinpicture", updatePipButton);
   document.addEventListener("leavepictureinpicture", updatePipButton);
 
@@ -368,13 +427,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
       case "arrowright":
         event.preventDefault();
+
         if (Number.isFinite(video.duration)) {
-          video.currentTime = Math.min(video.duration, video.currentTime + 5);
+          video.currentTime = Math.min(
+            video.duration,
+            video.currentTime + 5
+          );
         }
         break;
 
       case "arrowleft":
         event.preventDefault();
+
         video.currentTime = Math.max(0, video.currentTime - 5);
         break;
 
@@ -392,10 +456,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   video.volume = 1;
   video.playbackRate = 1;
+  video.controls = false;
 
   updateProgress();
   updateMuteButton();
   updateFullscreenButton();
   updatePipButton();
-
 });
