@@ -540,3 +540,58 @@
     transition: none;
   }
 }
+
+
+/* =========================================================
+   BIRTHDAY VOICE NOTE PLAYER
+========================================================= */
+
+.voice-note-section {
+  width: 100%;
+  max-width: 650px;
+  margin: 45px auto 20px;
+  padding: 28px 22px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.48);
+  box-shadow: 0 12px 35px rgba(166, 62, 109, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.voice-note-heading {
+  margin-bottom: 22px;
+}
+
+.voice-note-heading h2 {
+  margin: 10px 0;
+  color: var(--text);
+  font-family: "Playfair Display", serif;
+}
+
+.voice-note-heading h2 span {
+  color: var(--pink-dark);
+}
+
+.voice-note-heading p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#birthdayVoiceNote {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  accent-color: var(--pink-dark);
+}
+
+@media (max-width: 600px) {
+  .voice-note-section {
+    margin-top: 32px;
+    padding: 23px 15px;
+    border-radius: 20px;
+  }
+}
+
