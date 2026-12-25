@@ -3,7 +3,8 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   const video = document.querySelector("#birthdayVideo");
-  const wrapper = document.querySelector(".birthday-video-wrapper");
+const voiceNote = document.querySelector("#birthdayVoiceNote");
+const wrapper = document.querySelector(".birthday-video-wrapper");
 
   const playButton = document.querySelector("#videoPlayButton");
   const pauseButton = document.querySelector("#videoPauseButton");
@@ -28,11 +29,15 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-  let savedMusic = null;
-  let videoSessionStarted = false;
-  let isSeeking = false;
-  let isStopping = false;
-  let lastVolume = 1;
+let savedMusic = null;
+let voiceSavedMusic = null;
+let voiceNoteSessionStarted = false;
+let isStoppingVoiceNote = false;
+
+let videoSessionStarted = false;
+let isSeeking = false;
+let isStopping = false;
+let lastVolume = 1;
 const programmaticMusicPauses = new WeakSet();
 
   /* TIME FORMAT */
@@ -117,22 +122,48 @@ const programmaticMusicPauses = new WeakSet();
   });
 });
 
-  function saveAndPauseMusic() {
+  /* VOICE NOTE MUSIC COORDINATION */
+
+  function saveAndPauseVoiceNoteMusic() {
+    if (voiceNoteSessionStarted) return;
+
     const playingTrack = getPlayingMusic();
 
     if (playingTrack) {
-savedMusic = {
-  track: playingTrack,
-  currentTime: playingTrack.currentTime,
-  volume: playingTrack.volume,
-  muted: playingTrack.muted,
-  userPaused: false
-};
-    } else {
-      savedMusic = null;
+      voiceSavedMusic = {
+        track: playingTrack,
+        currentTime: playingTrack.currentTime,
+        volume: playingTrack.volume,
+        muted: playingTrack.muted,
+        userPaused: false
+      };
     }
 
     pauseAllMusic();
+    voiceNoteSessionStarted = true;
+  }
+
+  async function restoreVoiceNoteMusic() {
+    if (!voiceNoteSessionStarted) return;
+
+    const music = voiceSavedMusic;
+
+    voiceNoteSessionStarted = false;
+    voiceSavedMusic = null;
+
+    if (!music || !music.track || music.userPaused) return;
+
+    pauseAllMusic();
+
+    try {
+      music.track.currentTime = music.currentTime;
+      music.track.volume = music.volume;
+      music.track.muted = music.muted;
+
+      await music.track.play();
+    } catch (error) {
+      console.warn("Background music could not resume after voice note.", error);
+    }
   }
 
   function updateSavedMusicPosition() {
@@ -233,6 +264,54 @@ if (!music || !music.track || music.userPaused) return;
     }
   }
 
+  /* VOICE NOTE EVENTS */
+
+  if (voiceNote) {
+        voiceNote.addEventListener("play", () => {
+      if (videoSessionStarted) {
+        updateSavedMusicPosition();
+
+        voiceSavedMusic = savedMusic;
+        savedMusic = null;
+        videoSessionStarted = false;
+
+        isStopping = true;
+        video.pause();
+        isStopping = false;
+      } else {
+        saveAndPauseVoiceNoteMusic();
+      }
+
+      pauseAllMusic();
+    });
+
+    voiceNote.addEventListener("pause", () => {
+      if (isStoppingVoiceNote || voiceNote.ended) return;
+
+      restoreVoiceNoteMusic();
+    });
+
+    voiceNote.addEventListener("ended", () => {
+      restoreVoiceNoteMusic();
+    });
+
+    window.addEventListener("birthday:stop-voice-note", async () => {
+      isStoppingVoiceNote = true;
+
+      voiceNote.pause();
+
+      try {
+        voiceNote.currentTime = 0;
+      } catch (error) {
+        console.warn("Could not reset voice note.", error);
+      }
+
+      await restoreVoiceNoteMusic();
+
+      isStoppingVoiceNote = false;
+    });
+  }
+
   /* VIDEO PLAYBACK */
 
   async function playVideo() {
@@ -253,7 +332,22 @@ if (!music || !music.track || music.userPaused) return;
     video.pause();
   }
 
-  async function stopVideo() {
+    async function stopVideo() {
+    // Stop voice note first.
+    if (voiceNote && !voiceNote.paused) {
+      isStoppingVoiceNote = true;
+      voiceNote.pause();
+
+      try {
+        voiceNote.currentTime = 0;
+      } catch (error) {
+        console.warn("Could not reset voice note.", error);
+      }
+
+      await restoreVoiceNoteMusic();
+      isStoppingVoiceNote = false;
+    }
+
     if (videoSessionStarted) {
       updateSavedMusicPosition();
     }
@@ -471,6 +565,28 @@ if (!music || !music.track || music.userPaused) return;
   /* VIDEO EVENTS */
 
   video.addEventListener("play", () => {
+    if (voiceNote && !voiceNote.paused) {
+      isStoppingVoiceNote = true;
+      voiceNote.pause();
+
+      try {
+        voiceNote.currentTime = 0;
+      } catch (error) {
+        console.warn("Could not reset voice note.", error);
+      }
+
+      isStoppingVoiceNote = false;
+
+      // Transfer the original music session to the video.
+      savedMusic = voiceSavedMusic;
+      voiceSavedMusic = null;
+      voiceNoteSessionStarted = false;
+
+      videoSessionStarted = true;
+      pauseAllMusic();
+      return;
+    }
+
     if (!videoSessionStarted) {
       videoSessionStarted = true;
       saveAndPauseMusic();
