@@ -82,6 +82,15 @@ const programmaticMusicPauses = new WeakSet();
     ) || null;
   }
 
+function pauseAllMusic() {
+  [birthdaySong, secondSong].forEach(track => {
+    if (track && !track.paused) {
+      programmaticMusicPauses.add(track);
+      track.pause();
+    }
+  });
+}
+
   function saveAndPauseMusic() {
   const playingTrack = getPlayingMusic();
 
@@ -134,9 +143,11 @@ const programmaticMusicPauses = new WeakSet();
   /* VOICE NOTE MUSIC COORDINATION */
 
   function saveAndPauseVoiceNoteMusic() {
-    if (voiceNoteSessionStarted) return;
+  if (voiceNoteSessionStarted) return;
 
-    const playingTrack = getPlayingMusic();
+  voiceSavedMusic = null;
+
+  const playingTrack = getPlayingMusic();
 
     if (playingTrack) {
       voiceSavedMusic = {
@@ -276,13 +287,14 @@ if (!music || !music.track || music.userPaused) return;
   /* VOICE NOTE EVENTS */
 
   if (voiceNote) {
-        voiceNote.addEventListener("play", () => {
-      if (videoSessionStarted) {
-        updateSavedMusicPosition();
+    voiceNote.addEventListener("play", () => {
+     if (videoSessionStarted) {
+  updateSavedMusicPosition();
 
-        voiceSavedMusic = savedMusic;
-        savedMusic = null;
-        videoSessionStarted = false;
+  voiceSavedMusic = savedMusic;
+  voiceNoteSessionStarted = true;
+  savedMusic = null;
+  videoSessionStarted = false;
 
         isStopping = true;
         video.pause();
@@ -295,19 +307,25 @@ if (!music || !music.track || music.userPaused) return;
     });
 
     voiceNote.addEventListener("pause", () => {
-  if (isStoppingVoiceNote || voiceNote.ended) return;
+      if (isStoppingVoiceNote) {
+        isStoppingVoiceNote = false;
+        return;
+      }
 
-  restoreVoiceNoteMusic();
-});
+      if (voiceNote.ended) return;
+
+      restoreVoiceNoteMusic();
+    });
 
     voiceNote.addEventListener("ended", () => {
       restoreVoiceNoteMusic();
     });
 
     window.addEventListener("birthday:stop-voice-note", async () => {
-      isStoppingVoiceNote = true;
-
-      voiceNote.pause();
+      if (!voiceNote.paused) {
+        isStoppingVoiceNote = true;
+        voiceNote.pause();
+      }
 
       try {
         voiceNote.currentTime = 0;
@@ -316,8 +334,6 @@ if (!music || !music.track || music.userPaused) return;
       }
 
       await restoreVoiceNoteMusic();
-
-      isStoppingVoiceNote = false;
     });
   }
 
@@ -354,7 +370,6 @@ if (!music || !music.track || music.userPaused) return;
       }
 
       await restoreVoiceNoteMusic();
-      isStoppingVoiceNote = false;
     }
 
     if (videoSessionStarted) {
@@ -583,8 +598,6 @@ if (!music || !music.track || music.userPaused) return;
       } catch (error) {
         console.warn("Could not reset voice note.", error);
       }
-
-      isStoppingVoiceNote = false;
 
       // Transfer the original music session to the video.
       savedMusic = voiceSavedMusic;
