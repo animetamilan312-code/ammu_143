@@ -1490,14 +1490,25 @@ h2 span {
   transform: translateY(0);
 }
 
+
 /* Signature appears after the message */
 .letter-paper.is-writing .letter-signature {
-  animation: letterTextReveal 0.6s 0.4s ease forwards;
+  opacity: 0;
+  transform: translateY(8px);
 }
 
-/* Footer appears last */
+.letter-paper.is-writing .letter-signature.is-visible {
+  animation: letterTextReveal 0.6s ease forwards;
+}
+
+/* Footer appears after the signature */
 .letter-paper.is-writing .letter-bottom-decoration {
-  animation: letterTextReveal 0.6s 0.7s ease forwards;
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.letter-paper.is-writing .letter-bottom-decoration.is-visible {
+  animation: letterTextReveal 0.6s ease forwards;
 }
 
 @keyframes letterTextReveal {
