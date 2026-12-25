@@ -82,13 +82,22 @@ const programmaticMusicPauses = new WeakSet();
     ) || null;
   }
 
-  function pauseAllMusic() {
-  [birthdaySong, secondSong].forEach(track => {
-    if (track && !track.paused) {
-      programmaticMusicPauses.add(track);
-      track.pause();
-    }
-  });
+  function saveAndPauseMusic() {
+  const playingTrack = getPlayingMusic();
+
+  if (playingTrack) {
+    savedMusic = {
+      track: playingTrack,
+      currentTime: playingTrack.currentTime,
+      volume: playingTrack.volume,
+      muted: playingTrack.muted,
+      userPaused: false
+    };
+  } else {
+    savedMusic = null;
+  }
+
+  pauseAllMusic();
 }
 
 [birthdaySong, secondSong].forEach(track => {
@@ -286,10 +295,10 @@ if (!music || !music.track || music.userPaused) return;
     });
 
     voiceNote.addEventListener("pause", () => {
-      if (isStoppingVoiceNote || voiceNote.ended) return;
+  if (isStoppingVoiceNote || voiceNote.ended) return;
 
-      restoreVoiceNoteMusic();
-    });
+  restoreVoiceNoteMusic();
+});
 
     voiceNote.addEventListener("ended", () => {
       restoreVoiceNoteMusic();
