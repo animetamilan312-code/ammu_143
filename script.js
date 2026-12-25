@@ -29,7 +29,7 @@ With lots of love! ❤️♾️`;
 // Change this password if you want.
 const unlockPassword = "IQRA";
 // Paste your Google Drive or normal download link here.
-const DOWNLOAD_URL = "https://ddstream.dpdns.org/download?path=6b29e30dd5c8c055ba932158";
+const DOWNLOAD_URL = "https://ddstream.dpdns.org/download?path=6b2e4d1186794c0f39d81e9b";
 
 /* =========================================================
 HELPERS
