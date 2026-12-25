@@ -301,16 +301,21 @@ function resetLetterScene() {
       "Tap the heart to open your letter ♡";
   }
 
-  if (loveLetterPaper) {
-    loveLetterPaper.hidden = true;
-    loveLetterPaper.inert = true;
-    loveLetterPaper.setAttribute("aria-hidden", "true");
 
-    loveLetterPaper.classList.remove(
-      "is-opening",
-      "is-writing"
-    );
-  }
+if (loveLetterPaper) {
+  loveLetterPaper.hidden = true;
+  loveLetterPaper.inert = true;
+  loveLetterPaper.setAttribute("aria-hidden", "true");
+
+  loveLetterPaper.classList.remove(
+    "is-opening",
+    "is-writing"
+  );
+
+  $(".letter-signature", loveLetterPaper)?.classList.remove("is-visible");
+  $(".letter-bottom-decoration", loveLetterPaper)?.classList.remove("is-visible");
+}
+
 
   if (letterNextButton) {
     letterNextButton.hidden = true;
@@ -396,15 +401,44 @@ if (openLoveLetterButton) {
           0
         );
 
-        scheduleLetterTimer(() => {
-          if (
-            letterNextButton &&
-            $("#scene9")?.classList.contains("active") &&
-            !loveLetterPaper.hidden
-          ) {
-            letterNextButton.hidden = false;
-          }
-        }, reducedMotion ? 100 : totalTypingDuration + 250);
+
+const letterSignature = $(".letter-signature", loveLetterPaper);
+const letterFooter = $(".letter-bottom-decoration", loveLetterPaper);
+
+// Remove old reveal states whenever the letter opens.
+letterSignature?.classList.remove("is-visible");
+letterFooter?.classList.remove("is-visible");
+
+// 1. Reveal signature after typing is complete.
+scheduleLetterTimer(() => {
+  if (
+    $("#scene9")?.classList.contains("active") &&
+    !loveLetterPaper.hidden
+  ) {
+    letterSignature?.classList.add("is-visible");
+  }
+}, reducedMotion ? 100 : totalTypingDuration + 150);
+
+// 2. Reveal footer after signature.
+scheduleLetterTimer(() => {
+  if (
+    $("#scene9")?.classList.contains("active") &&
+    !loveLetterPaper.hidden
+  ) {
+    letterFooter?.classList.add("is-visible");
+  }
+}, reducedMotion ? 250 : totalTypingDuration + 850);
+
+// 3. Show Next button after the footer animation.
+scheduleLetterTimer(() => {
+  if (
+    letterNextButton &&
+    $("#scene9")?.classList.contains("active") &&
+    !loveLetterPaper.hidden
+  ) {
+    letterNextButton.hidden = false;
+  }
+}, reducedMotion ? 400 : totalTypingDuration + 1500);
       }, reducedMotion ? 0 : 650);
     }, reducedMotion ? 0 : 450);
   });
@@ -476,16 +510,20 @@ $$("[data-next]").forEach((button) => {
   });  
 });  
   
-const restartButton = $("#restartButton");  
-  
-if (restartButton) {  
-  restartButton.addEventListener("click", () => {  
-    closePhotoViewer(); 
-    resetCakeWish();  
-   resetLetterScene();
-   showScene(1);
-  });  
-}  
+const restartButton = $("#restartButton");
+
+if (restartButton) {
+  restartButton.addEventListener("click", () => {
+    // Stop the birthday video before restarting.
+    window.dispatchEvent(new Event("birthday:stop-video"));
+
+    closePhotoViewer();
+    resetCakeWish();
+    resetLetterScene();
+    resetProposal();
+    showScene(1);
+  });
+}
   
 if (birthdayMessageDisplay) {  
   birthdayMessageDisplay.textContent = birthdayMessage;  
@@ -1013,10 +1051,34 @@ const proposalCard = $(".proposal-card");
 const proposalActions = $("#proposalActions");  
 const proposalYes = $("#proposalYes");  
 const proposalNo = $("#proposalNo");  
-const proposalSuccess = $("#proposalSuccess");  
-  
-let proposalNoAttempts = 0;  
-let proposalAccepted = false;  
+const proposalSuccess = $("#proposalSuccess");
+
+let proposalNoAttempts = 0;
+let proposalAccepted = false;
+
+function resetProposal() {
+  proposalNoAttempts = 0;
+  proposalAccepted = false;
+
+if (proposalSuccess) {
+  proposalSuccess.hidden = true;
+  proposalSuccess.textContent =
+    "Aww! 💗 Here's to more beautiful memories together, Ammu! ✨";
+}
+
+  if (proposalNo) {
+    proposalNo.hidden = false;
+    proposalNo.disabled = false;
+    proposalNo.classList.remove("is-dodging");
+    proposalNo.style.left = "";
+    proposalNo.style.top = "";
+  }
+
+  if (proposalYes) {
+    proposalYes.textContent = "Yes 💗";
+    proposalYes.style.removeProperty("--yes-scale");
+  }
+}
   
 function moveProposalNo() {  
   if (  
