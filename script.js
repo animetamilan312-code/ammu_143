@@ -516,8 +516,9 @@ const restartButton = $("#restartButton");
 
 if (restartButton) {
   restartButton.addEventListener("click", () => {
-    // Stop the birthday video before restarting.
-    window.dispatchEvent(new Event("birthday:stop-video"));
+// Stop video and voice note before restarting.
+window.dispatchEvent(new Event("birthday:stop-video"));
+window.dispatchEvent(new Event("birthday:stop-voice-note"));
 
     closePhotoViewer();
     resetCakeWish();
@@ -625,6 +626,7 @@ if (!reducedMotion) {
 const birthdaySong = $("#birthdaySong");
 const secondBirthdaySong = $("#secondBirthdaySong");
 const birthdayVideo = $("#birthdayVideo");
+const birthdayVoiceNote = $("#birthdayVoiceNote");
 
 const musicButton = $("#musicButton");
 const musicLabel = $("#musicLabel");
@@ -683,9 +685,12 @@ musicButton?.addEventListener("click", async () => {
   if (!activeMusicTrack) return;
 
   // Prevent music from starting while the video is playing.
-  if (birthdayVideo && !birthdayVideo.paused && !birthdayVideo.ended) {
-    return;
-  }
+if (
+  (birthdayVideo && !birthdayVideo.paused && !birthdayVideo.ended) ||
+  (birthdayVoiceNote && !birthdayVoiceNote.paused && !birthdayVoiceNote.ended)
+) {
+  return;
+}
 
   if (!activeMusicTrack.paused) {
     activeMusicTrack.pause();
