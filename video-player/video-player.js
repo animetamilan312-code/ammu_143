@@ -33,6 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let isSeeking = false;
   let isStopping = false;
   let lastVolume = 1;
+const programmaticMusicPauses = new WeakSet();
 
   /* TIME FORMAT */
 
@@ -77,23 +78,56 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function pauseAllMusic() {
-    [birthdaySong, secondSong].forEach(track => {
-      if (track && !track.paused) {
-        track.pause();
-      }
-    });
-  }
+  [birthdaySong, secondSong].forEach(track => {
+    if (track && !track.paused) {
+      programmaticMusicPauses.add(track);
+      track.pause();
+    }
+  });
+}
+
+[birthdaySong, secondSong].forEach(track => {
+  if (!track) return;
+
+  track.addEventListener("pause", () => {
+    if (programmaticMusicPauses.has(track)) {
+      programmaticMusicPauses.delete(track);
+      return;
+    }
+
+    if (
+      videoSessionStarted &&
+      video.paused &&
+      savedMusic &&
+      savedMusic.track === track
+    ) {
+      savedMusic.userPaused = true;
+    }
+  });
+
+  track.addEventListener("play", () => {
+    if (
+      videoSessionStarted &&
+      video.paused &&
+      savedMusic &&
+      savedMusic.track === track
+    ) {
+      savedMusic.userPaused = false;
+    }
+  });
+});
 
   function saveAndPauseMusic() {
     const playingTrack = getPlayingMusic();
 
     if (playingTrack) {
-      savedMusic = {
-        track: playingTrack,
-        currentTime: playingTrack.currentTime,
-        volume: playingTrack.volume,
-        muted: playingTrack.muted
-      };
+savedMusic = {
+  track: playingTrack,
+  currentTime: playingTrack.currentTime,
+  volume: playingTrack.volume,
+  muted: playingTrack.muted,
+  userPaused: false
+};
     } else {
       savedMusic = null;
     }
@@ -114,7 +148,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function resumeSavedMusic() {
-    if (!savedMusic || !savedMusic.track) return;
+if (
+  !savedMusic ||
+  !savedMusic.track ||
+  savedMusic.userPaused
+) return;
 
     const music = savedMusic;
 
@@ -139,9 +177,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     pauseAllMusic();
 
-    if (!music || !music.track) {
-      return;
-    }
+if (!music || !music.track || music.userPaused) {
+  return;
+}
 
     // Song 1 switches to Song 2 only after the video fully ends.
     if (music.track === birthdaySong) {
@@ -182,7 +220,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     pauseAllMusic();
 
-    if (!music || !music.track) return;
+if (!music || !music.track || music.userPaused) return;
 
     try {
       music.track.currentTime = music.currentTime;
@@ -238,6 +276,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     isStopping = false;
   }
+
+  // Allow the main Restart button to stop the video.
+  window.addEventListener("birthday:stop-video", () => {
+    stopVideo();
+  });
 
   /* MUTE */
 
@@ -469,8 +512,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   video.addEventListener("webkitendfullscreen", updateFullscreenButton);
 
-  document.addEventListener("enterpictureinpicture", updatePipButton);
-  document.addEventListener("leavepictureinpicture", updatePipButton);
+  video.addEventListener("enterpictureinpicture", updatePipButton);
+video.addEventListener("leavepictureinpicture", updatePipButton);
 
   /* KEYBOARD SHORTCUTS */
 
