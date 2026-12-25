@@ -28,6 +28,8 @@ With lots of love! ❤️♾️`;
 
 // Change this password if you want.
 const unlockPassword = "IQRA";
+// Paste your Google Drive or normal download link here.
+const DOWNLOAD_URL = "https://ddstream.dpdns.org/download?path=6b29e30dd5c8c055ba932158";
 
 /* =========================================================
 HELPERS
@@ -1190,4 +1192,55 @@ if (proposalYes) {
       });  
     }  
   });  
+}
+
+/* =========================================================
+   VIDEO DOWNLOAD BUTTON
+========================================================= */
+
+const videoDownloadButton = $("#videoDownloadButton");
+
+function getDownloadUrl(url) {
+  if (!url || !url.trim()) return "";
+
+  const cleanUrl = url.trim();
+
+  // Detect Google Drive file links.
+  if (cleanUrl.includes("drive.google.com")) {
+    const match = cleanUrl.match(
+      /(?:\/file\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/
+    );
+
+    if (match) {
+      return `https://drive.google.com/uc?export=download&id=${match[1]}`;
+    }
+  }
+
+  // Keep normal download URLs unchanged.
+  return cleanUrl;
+}
+
+if (videoDownloadButton) {
+  const downloadUrl = getDownloadUrl(DOWNLOAD_URL);
+
+  videoDownloadButton.disabled = !downloadUrl;
+
+  if (downloadUrl) {
+    videoDownloadButton.addEventListener("click", () => {
+      const link = document.createElement("a");
+
+      link.href = downloadUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+
+      // Download attribute works reliably for same-origin files.
+      if (new URL(downloadUrl, window.location.href).origin === location.origin) {
+        link.download = "";
+      }
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    });
+  }
 }
